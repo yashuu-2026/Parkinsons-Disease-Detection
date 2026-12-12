@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parkinson's Disease Voice Detection — Review & Testing Studio</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --navy: #0f2942;
+            --teal: #0d7377;
+            --teal-dark: #095558;
+            --accent: #0284c7;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --ok-bg: #ecfdf5;
+            --ok-text: #065f46;
+            --warn-bg: #fef2f2;
+            --warn-text: #991b1b;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--navy), #134e6f);
+            color: #fff;
+            padding: 24px 20px 18px;
+            box-shadow: 0 2px 10px rgba(15, 41, 66, 0.2);
+        }
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header h1 {
+            margin: 0 0 6px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        header p {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .tabs {
+            max-width: 1100px;
+            margin: 18px auto 0;
+            padding: 0 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tab-btn {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .tab-btn:hover { border-color: var(--teal); color: var(--teal); }
+        .tab-btn.active {
+            background: var(--teal);
+            color: #fff;
+            border-color: var(--teal);
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 16px auto 40px;
+            padding: 0 16px;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+        .card h2 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            color: var(--navy);
+        }
+        .card h3 {
+            margin: 14px 0 8px;
+            font-size: 15px;
+            color: var(--navy);
+        }
+        .subtext {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 16px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        .grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        @media (max-width: 850px) {
+            .grid-2, .grid-3, .grid-5 { grid-template-columns: 1fr 1fr; }
+            .features-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 550px) {
+            .grid-2, .grid-3, .grid-5, .features-grid { grid-template-columns: 1fr; }
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+        input[type="file"], input[type="number"], select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--teal);
+            color: #fff;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn:hover { background: var(--teal-dark); }
+        .btn:disabled { opacity: 0.6; cursor: wait; }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-secondary:hover { background: #cbd5e1; }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 14px;
+        }
+
+        .kpi {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+        .kpi .val {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+        .kpi .lbl {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .result-box {
+            margin-top: 18px;
+            border-radius: 10px;
+            padding: 18px;
+            border: 1px solid var(--border);
+        }
+        .result-ok { background: var(--ok-bg); color: var(--ok-text); border-color: #a7f3d0; }
+        .result-pd { background: var(--warn-bg); color: var(--warn-text); border-color: #fecaca; }
+
+        .bar-track {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .bar-fill-pd { height: 100%; background: #dc2626; }
+        .bar-fill-hc { height: 100%; background: #059669; }
+
+        .window-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 70px;
+            padding: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-top: 8px;
+            overflow-x: auto;
+        }
+        .win-bar {
+            min-width: 8px;
+            flex: 1;
+            border-radius: 2px 2px 0 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+        th, td {
+            text-align: left;
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: #f8fafc;
+            color: var(--navy);
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-ok { background: #d1fae5; color: #065f46; }
+        .badge-bad { background: #fee2e2; color: #991b1b; }
+
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin: 12px 0;
+        }
+        .flow-step {
+            flex: 1;
+            min-width: 165px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--teal);
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .flow-step strong { display: block; color: var(--navy); font-size: 13px; }
+        .flow-step span { font-size: 12px; color: var(--muted); }
+
+        .disclaimer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1>Parkinson's Disease Detection — Speech Transformer &amp; SVM Studio</h1>
+        <p>Live audio testing (MFCCs + PYIN Pitch Transformer), 26-feature SVM prediction, cross-validation accuracy, and project review dashboard</p>
+    </div>
+</header>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('audio-tab', this)">1. Voice Audio Test (Transformer)</button>
+    <button class="tab-btn" onclick="switchTab('svm-tab', this)">2. 26-Feature Test (SVM)</button>
+    <button class="tab-btn" onclick="switchTab('accuracy-tab', this)">3. Accuracy &amp; Live Evaluation</button>
+    <button class="tab-btn" onclick="switchTab('review-tab', this)">4. Review: Input / Process / Output</button>
+</div>
+
+<main>
+    <!-- TAB 1: VOICE AUDIO TEST -->
+    <section id="audio-tab" class="tab-panel active">
+        <div class="card">
+            <h2>Analyze Speech Recording (.wav) with Transformer</h2>
+            <p class="subtext">Upload a custom `.wav` file or test directly on any of the MDVR-KCL speech recordings.</p>
+
+            <div class="grid-2">
+                <div>
+                    <label for="audio-file-input">Upload Custom .wav File</label>
+                    <input type="file" id="audio-file-input" accept=".wav,audio/wav">
+                </div>
+                <div>
+                    <label for="sample-wav-select">Or Select Dataset Sample Recording</label>
+                    <select id="sample-wav-select">
+                        <option value="">-- Choose MDVR-KCL .wav sample --</option>
+                        {% for s in sample_wavs %}
+                        <option value="{{ s.path }}">
+                            {{ s.name }} ({{ s.task }} | True: {{ s.label }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top: 14px; max-width: 340px;">
+                <label for="threshold-slider">
+                    Decision Threshold: <span id="threshold-value">0.50</span>
+                </label>
+                <input type="range" id="threshold-slider" min="0.25" max="0.75" step="0.05" value="0.50"
+                       oninput="document.getElementById('threshold-value').textContent = parseFloat(this.value).toFixed(2)"
+                       style="width: 100%;">
+            </div>
+
+            <div class="btn-row">
+                <button class="btn" id="btn-analyze-audio" onclick="runAudioPrediction()">Analyze Voice Recording</button>
+                <button class="btn btn-secondary" onclick="clearAudioInput()">Clear File Selection</button>
+            </div>
+
+            <div id="audio-output"></div>
+        </div>
+    </section>
+
+    <!-- TAB 2: 26-FEATURE SVM TEST -->
+    <section id="svm-tab" class="tab-panel">
+        <div class="card">
+            <h2>Acoustic Feature Prediction (RBF-SVM Baseline)</h2>
+            <p class="subtext">Test the saved `StandardScaler + SVC` pipeline on 26 pre-extracted acoustic features, or auto-fill a real sample row from `train_data.txt`.</p>
+
+            <div class="btn-row" style="margin-top: 0; margin-bottom: 14px;">
+                <button type="button" class="btn btn-secondary" onclick="fillSampleFeatures('healthy')">Load Sample Healthy Row</button>
+                <button type="button" class="btn btn-secondary" onclick="fillSampleFeatures('parkinsons')">Load Sample Parkinson's Row</button>
+            </div>
+
+            <form id="svm-form" onsubmit="runSvmPrediction(event)">
+                <div class="features-grid">
+                    {% for i in range(1, 27) %}
+                    <div>
+                        <label for="feature{{ i }}">Feature {{ i }}</label>
+                        <input type="number" step="any" id="feature{{ i }}" name="feature{{ i }}" required>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn" id="btn-predict-svm">Predict from 26 Features</button>
+                </div>
+            </form>
+
+            <div id="svm-output"></div>
+        </div>
+    </section>
+
+    <!-- TAB 3: ACCURACY & LIVE EVALUATION -->
+    <section id="accuracy-tab" class="tab-panel">
+        <div class="card">
+            <h2>Transformer 5-Fold Unseen-Speaker Cross-Validation (MDVR-KCL)</h2>
+            <p class="subtext">Evaluated across 37 speakers (4,267 speech windows) using `StratifiedGroupKFold` so the same participant never appears in both train and test folds.</p>
+
+            <h3>Participant-Level Performance (37 Speakers, Averaged Probabilities)</h3>
+            <div class="grid-5">
+                <div class="kpi">
+                    <div class="val">{{ "%.2f"|format((transformer_metrics.cv_participant_metrics.accuracy or 0) * 100) }}%</div>
+                    <div class="lbl">Accuracy</div>
+                </div>
+                <div class="kpi">
+                    <div class="val">{{ "%.4f"|format(transformer_metrics.cv_participant_metrics.roc_auc or 0) }}</div>
+                    <div class="lbl">ROC-AUC</div>
+                </div>
+                <div class="kpi">
+                    <div class="val">{{ "%.2f"|format((transformer_metrics.cv_participant_metrics.precision or 0) * 100) }}%</div>
+                    <div class="lbl">Precision</div>
+                </div>
+                <div class="kpi">
+                    <div class="val">{{ "%.2f"|format((transformer_metrics.cv_participant_metrics.recall or 0) * 100) }}%</div>
+                    <div class="lbl">Recall (PD)</div>
+                </div>
+                <div class="kpi">
+                    <div class="val">{{ "%.2f"|format((transformer_metrics.cv_participant_metrics.f1 or 0) * 100) }}%</div>
+                    <div class="lbl">F1 Score</div>
+                </div>
+            </div>
+
+            <h3>Window-Level Performance (4,267 Speech Windows, 2.4s Each)</h3>
+            <div class="grid-5">
+                <div class="kpi">
+                    <div class="val">{{ "%.2f"|format((transformer_metrics.cv_window_metrics.accuracy or 0) * 100) }}%</div>
+                    <div class="lbl">Accuracy</div>
+                </div>
+                <div class="kpi">
+                    <div class="val">{{ "%.4f"|format(transformer_metrics.cv_window_metrics.roc_auc or 0) }}</div>
+                    <div class="lbl">ROC-AUC</div>
+                </div>
+                <div class="kpi">
+                    <div class="val">{{ "%.2f"|format((transformer_metrics.cv_window_metrics.precision or 0) * 100) }}%</div>
+                    <div class="lbl">Precision</div>
+                </div>
+                <div class="kpi">
+                    <div class="val">{{ "%.2f"|format((transformer_metrics.cv_window_metrics.recall or 0) * 100) }}%</div>
+                    <div class="lbl">Recall</div>
+                </div>
+                <div class="kpi">
+                    <div class="val">{{ "%.2f"|format((transformer_metrics.cv_window_metrics.f1 or 0) * 100) }}%</div>
+                    <div class="lbl">F1 Score</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Live Verification Runners</h2>
+            <p class="subtext">Run real-time model checks during your demo to verify accuracy on `.wav` audio files and the 26-feature tabular dataset.</p>
+
+            <div class="btn-row" style="margin-top: 0;">
+                <button class="btn" id="btn-eval-audio" onclick="runLiveAudioEval()">Run Live Audio Test (6 Balanced .wav Files)</button>
+                <button class="btn btn-secondary" id="btn-eval-svm" onclick="runLiveSvmEval()">Run 5-Fold SVM Cross-Validation (Tabular)</button>
+            </div>
+
+            <div id="live-audio-eval-out"></div>
+            <div id="live-svm-eval-out"></div>
+        </div>
+    </section>
+
+    <!-- TAB 4: PROJECT REVIEW -->
+    <section id="review-tab" class="tab-panel">
+        <div class="card">
+            <h2>End-to-End Architecture: Input &rarr; Process &rarr; Output</h2>
+            <div class="flow">
+                <div class="flow-step">
+                    <strong>1. Input</strong>
+                    <span>Raw speech audio (`.wav`, ReadText &amp; Dialogue) or 26 tabular acoustic features</span>
+                </div>
+                <div class="flow-step">
+                    <strong>2. Preprocessing</strong>
+                    <span>16 kHz mono resampling, peak normalization, silence trimming (`top_db=25`)</span>
+                </div>
+                <div class="flow-step">
+                    <strong>3. Feature Extraction</strong>
+                    <span>44 features/frame: 13 MFCC + 13 &Delta; + 13 &Delta;&Delta; + PYIN pitch, voicing, RMS, ZCR</span>
+                </div>
+                <div class="flow-step">
+                    <strong>4. Transformer Model</strong>
+                    <span>LayerNorm &rarr; Conv1d (stride 3) &rarr; Positional Encoding &rarr; 2-Layer Self-Attention</span>
+                </div>
+                <div class="flow-step">
+                    <strong>5. Output</strong>
+                    <span>Mean probability across 2.4s windows &rarr; Healthy vs Parkinson's Disease</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h2>Why This Pipeline Works</h2>
+                <ul style="padding-left: 18px; margin: 0; font-size: 14px;">
+                    <li><strong>Participant-disjoint validation:</strong> `StratifiedGroupKFold` ensures unseen-speaker generalization without voice leakage.</li>
+                    <li><strong>Silence removal:</strong> Eliminates long pauses (~55% quiet frames in raw recordings) so attention focuses on active phonation.</li>
+                    <li><strong>Voicing-aware pitch:</strong> `PYIN` pitch paired with `voiced_flag` &amp; `voiced_probs` separates unvoiced consonants from vocal fold instability.</li>
+                    <li><strong>Dual-model support:</strong> Compares classical RBF-SVM (tabular features) against the sequence Transformer (raw `.wav` speech).</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>How to Improve Accuracy Further</h2>
+                <ul style="padding-left: 18px; margin: 0; font-size: 14px;">
+                    <li><strong>Threshold Calibration:</strong> Participant ROC-AUC is `0.8423`, while default `0.50` threshold gives `56.25%` recall. Tuning threshold (`~0.35–0.40`) boosts PD detection sensitivity.</li>
+                    <li><strong>More English Speaker Data:</strong> Expanding beyond 37 MDVR-KCL speakers (e.g., UAMS Figshare vowel dataset, mPower) reduces fold-to-fold variance.</li>
+                    <li><strong>Pretrained Speech Embeddings:</strong> Feeding Wav2Vec 2.0 / HuBERT representations into the Transformer improves generalization over raw MFCCs.</li>
+                    <li><strong>SpecAugment &amp; Regularization:</strong> Time/frequency masking on training windows reduces overfitting to speaker identity.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <p class="disclaimer">
+        Experimental research prototype for academic demonstration — not a medical diagnosis.
+    </p>
+</main>
+
+<script>
+const SAMPLE_ROWS = {{ sample_rows | tojson }};
+
+function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+}
+
+function clearAudioInput() {
+    document.getElementById('audio-file-input').value = '';
+}
+
+async function runAudioPrediction() {
+    const fileInput = document.getElementById('audio-file-input');
+    const sampleSelect = document.getElementById('sample-wav-select');
+    const threshold = document.getElementById('threshold-slider').value;
+    const outDiv = document.getElementById('audio-output');
+    const btn = document.getElementById('btn-analyze-audio');
+
+    const formData = new FormData();
+    formData.append('threshold', threshold);
+
+    if (fileInput.files.length > 0) {
+        formData.append('audio_file', fileInput.files[0]);
+    } else if (sampleSelect.value) {
+        formData.append('sample_path', sampleSelect.value);
+    } else {
+        outDiv.innerHTML = '<div class="result-box result-pd">Please upload a .wav file or choose a dataset sample.</div>';
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Extracting MFCCs & Running Transformer...';
+    outDiv.innerHTML = '';
+
+    try {
+        const resp = await fetch('/api/predict-audio', { method: 'POST', body: formData });
+        const data = await resp.json();
+        if (!data.ok) {
+            outDiv.innerHTML = `<div class="result-box result-pd">Error: ${data.error}</div>`;
+            return;
+        }
+        const r = data.result;
+        const isPd = r.prediction === "Parkinson's Disease";
+        const pdPct = (r.parkinsons_probability * 100).toFixed(1);
+        const hcPct = (r.healthy_probability * 100).toFixed(1);
+
+        let truthHtml = '';
+        if (r.true_label) {
+            const matched = r.true_label === r.prediction;
+            truthHtml = `<div style="margin-top:6px; font-size:13px;">
+                Ground Truth: <strong>${r.true_label}</strong> (${r.task})
+                <span class="badge ${matched ? 'badge-ok' : 'badge-bad'}">${matched ? 'MATCH' : 'MISMATCH'}</span>
+            </div>`;
+        }
+
+        const barsHtml = (r.window_probabilities || []).map((p, idx) => {
+            const h = Math.max(8, Math.round(p * 100));
+            const color = p >= parseFloat(threshold) ? '#dc2626' : '#059669';
+            return `<div class="win-bar" style="height:${h}%; background:${color};" title="Window ${idx+1}: ${(p*100).toFixed(1)}% PD"></div>`;
+        }).join('');
+
+        outDiv.innerHTML = `
+            <div class="result-box ${isPd ? 'result-pd' : 'result-ok'}">
+                <div style="font-size:20px; font-weight:700;">Prediction: ${r.prediction}</div>
+                <div style="font-size:13px; margin-top:4px;">File: <strong>${r.source_name}</strong> | Threshold: ${parseFloat(threshold).toFixed(2)}</div>
+                ${truthHtml}
+            </div>
+            <div class="grid-2" style="margin-top:14px;">
+                <div>
+                    <strong>Parkinson's Probability: ${pdPct}%</strong>
+                    <div class="bar-track"><div class="bar-fill-pd" style="width:${pdPct}%"></div></div>
+                </div>
+                <div>
+                    <strong>Healthy Probability: ${hcPct}%</strong>
+                    <div class="bar-track"><div class="bar-fill-hc" style="width:${hcPct}%"></div></div>
+                </div>
+            </div>
+            <div class="grid-5" style="margin-top:14px;">
+                <div class="kpi"><div class="val">${r.raw_duration_sec}s</div><div class="lbl">Raw Duration</div></div>
+                <div class="kpi"><div class="val">${r.active_speech_sec}s</div><div class="lbl">Active Speech</div></div>
+                <div class="kpi"><div class="val">${r.mean_pitch_hz} Hz</div><div class="lbl">Mean Pitch (PYIN)</div></div>
+                <div class="kpi"><div class="val">${r.voiced_pct}%</div><div class="lbl">Voiced Frames</div></div>
+                <div class="kpi"><div class="val">${r.windows_analyzed}</div><div class="lbl">Speech Windows</div></div>
+            </div>
+            <div style="margin-top:14px;">
+                <label>Per-Window Parkinson's Probability Timeline (${r.windows_analyzed} windows, ${r.feature_dim} features/frame)</label>
+                <div class="window-chart">${barsHtml}</div>
+            </div>
+        `;
+    } catch (err) {
+        outDiv.innerHTML = `<div class="result-box result-pd">Request failed: ${err}</div>`;
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analyze Voice Recording';
+    }
+}
+
+function fillSampleFeatures(kind) {
+    const vals = SAMPLE_ROWS[kind] || [];
+    for (let i = 0; i < 26; i++) {
+        const el = document.getElementById(`feature${i + 1}`);
+        if (el && vals[i] !== undefined) el.value = vals[i];
+    }
+}
+
+async function runSvmPrediction(e) {
+    e.preventDefault();
+    const outDiv = document.getElementById('svm-output');
+    const features = [];
+    for (let i = 1; i <= 26; i++) {
+        features.push(parseFloat(document.getElementById(`feature${i}`).value));
+    }
+
+    const resp = await fetch('/api/predict-features', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features })
+    });
+    const data = await resp.json();
+    if (!data.ok) {
+        outDiv.innerHTML = `<div class="result-box result-pd">Error: ${data.error}</div>`;
+        return;
+    }
+    const r = data.result;
+    const isPd = r.prediction === "Parkinson's Disease";
+    outDiv.innerHTML = `
+        <div class="result-box ${isPd ? 'result-pd' : 'result-ok'}">
+            <strong>SVM Prediction: ${r.prediction}</strong> (class ${r.class_id})
+        </div>
+    `;
+}
+
+async function runLiveAudioEval() {
+    const btn = document.getElementById('btn-eval-audio');
+    const outDiv = document.getElementById('live-audio-eval-out');
+    const threshold = document.getElementById('threshold-slider').value;
+
+    btn.disabled = true;
+    btn.textContent = 'Running Transformer on 6 .wav files...';
+    outDiv.innerHTML = '';
+
+    try {
+        const resp = await fetch('/api/evaluate-audio', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ threshold: parseFloat(threshold) })
+        });
+        const data = await resp.json();
+        if (!data.ok) {
+            outDiv.innerHTML = `<div class="result-box result-pd">${data.error}</div>`;
+            return;
+        }
+        const rowsHtml = data.rows.map(r => `
+            <tr>
+                <td>${r.name}</td>
+                <td>${r.task}</td>
+                <td>${r.true_label}</td>
+                <td>${r.predicted}</td>
+                <td>${(r.parkinsons_probability * 100).toFixed(1)}%</td>
+                <td>${r.windows}</td>
+                <td><span class="badge ${r.correct ? 'badge-ok' : 'badge-bad'}">${r.correct ? 'PASS' : 'MISS'}</span></td>
+            </tr>
+        `).join('');
+
+        outDiv.innerHTML = `
+            <div style="margin-top:16px;">
+                <h3>Live Audio Batch Result — Accuracy: ${(data.accuracy * 100).toFixed(1)}% (${data.correct}/${data.total}, threshold ${data.threshold.toFixed(2)})</h3>
+                <table>
+                    <thead><tr><th>File</th><th>Task</th><th>True Label</th><th>Predicted</th><th>PD Prob</th><th>Windows</th><th>Status</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </div>
+        `;
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Live Audio Test (6 Balanced .wav Files)';
+    }
+}
+
+async function runLiveSvmEval() {
+    const btn = document.getElementById('btn-eval-svm');
+    const outDiv = document.getElementById('live-svm-eval-out');
+    btn.disabled = true;
+    btn.textContent = 'Evaluating SVM CV...';
+
+    try {
+        const resp = await fetch('/api/evaluate-svm', { method: 'POST' });
+        const data = await resp.json();
+        if (!data.ok) {
+            outDiv.innerHTML = `<div class="result-box result-pd">${data.error}</div>`;
+            return;
+        }
+        const m = data.metrics;
+        outDiv.innerHTML = `
+            <div style="margin-top:16px;">
+                <h3>Live SVM 5-Fold CV (${data.participants} participants, ${data.records} rows)</h3>
+                <div class="grid-5">
+                    <div class="kpi"><div class="val">${(m.accuracy * 100).toFixed(2)}%</div><div class="lbl">Accuracy</div></div>
+                    <div class="kpi"><div class="val">${m.roc_auc.toFixed(4)}</div><div class="lbl">ROC-AUC</div></div>
+                    <div class="kpi"><div class="val">${(m.precision * 100).toFixed(2)}%</div><div class="lbl">Precision</div></div>
+                    <div class="kpi"><div class="val">${(m.recall * 100).toFixed(2)}%</div><div class="lbl">Recall</div></div>
+                    <div class="kpi"><div class="val">${(m.f1 * 100).toFixed(2)}%</div><div class="lbl">F1 Score</div></div>
+                </div>
+            </div>
+        `;
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run 5-Fold SVM Cross-Validation (Tabular)';
+    }
+}
+</script>
+</body>
+</html>

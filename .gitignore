@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+dataset/mdvr_kcl/
+data_processed/
+*.npy

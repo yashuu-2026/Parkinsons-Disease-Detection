@@ -1,7 +1,6 @@
-
+import math
 import torch
 import torch.nn as nn
-import math
 
 
 class PositionalEncoding(nn.Module):
@@ -28,15 +27,24 @@ class PositionalEncoding(nn.Module):
 
 class ParkinsonTransformer(nn.Module):
     def __init__(self, input_dim=14, d_model=64,
-                 nhead=4, num_layers=2):
+                 nhead=4, num_layers=2, dropout=0.3):
         super().__init__()
 
-        self.embedding = nn.Linear(input_dim, d_model)
+        self.input_norm = nn.LayerNorm(input_dim)
+        # Local temporal conv downsamples 3x (~48 ms per token) before self-attention
+        self.conv_subsample = nn.Sequential(
+            nn.Conv1d(input_dim, d_model, kernel_size=5, stride=3, padding=2),
+            nn.GELU(),
+            nn.Dropout(dropout),
+        )
+        self.post_conv_norm = nn.LayerNorm(d_model)
         self.positional_encoding = PositionalEncoding(d_model)
 
         encoder_layer = nn.TransformerEncoderLayer(
             d_model=d_model,
             nhead=nhead,
+            dim_feedforward=d_model * 2,
+            dropout=dropout,
             batch_first=True
         )
 
@@ -48,13 +56,30 @@ class ParkinsonTransformer(nn.Module):
         self.classifier = nn.Sequential(
             nn.Linear(d_model, 32),
             nn.ReLU(),
-            nn.Dropout(0.3),
+            nn.Dropout(dropout),
             nn.Linear(32, 2)
         )
 
-    def forward(self, x):
-        x = self.embedding(x)
+    def forward(self, x, padding_mask=None):
+        x = self.input_norm(x)
+        # Conv1d expects (batch, channels, seq_len)
+        x = self.conv_subsample(x.transpose(1, 2)).transpose(1, 2)
+        x = self.post_conv_norm(x)
         x = self.positional_encoding(x)
-        x = self.transformer(x)
-        x = x.mean(dim=1)
+
+        if padding_mask is not None:
+            padding_mask = padding_mask[:, ::3]
+            if padding_mask.size(1) != x.size(1):
+                padding_mask = padding_mask[:, :x.size(1)]
+
+        x = self.transformer(x, src_key_padding_mask=padding_mask)
+
+        if padding_mask is not None:
+            valid_mask = (~padding_mask).unsqueeze(-1).type_as(x)
+            summed = (x * valid_mask).sum(dim=1)
+            counts = valid_mask.sum(dim=1).clamp(min=1.0)
+            x = summed / counts
+        else:
+            x = x.mean(dim=1)
+
         return self.classifier(x)
